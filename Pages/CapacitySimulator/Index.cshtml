@@ -1,0 +1,761 @@
+@page
+@model LssTraining.Web.Pages.CapacitySimulator.IndexModel
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Capacity Modeling Simulator";
+    var compactDevices = Model.Devices.Select(d => new { c = d.DeviceCode, n = d.DeviceName, g = d.DeviceGroupCode, s = d.StepCount });
+}
+
+<script id="deviceCatalogData" type="application/json">@Html.Raw(JsonSerializer.Serialize(compactDevices))</script>
+
+<div class="page-hero">
+    <div>
+        <h1>Capacity Modeling Simulator</h1>
+        <p>Closed-loop manufacturing capacity, Theory of Constraints (TOC) bottleneck detection, and workforce planning powered by <strong>CI_LSS</strong>.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        @if (Model.Summary.IsDatabaseConnected)
+        {
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                Connected · CI_LSS
+            </span>
+        }
+        else
+        {
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                Disconnected · CI_LSS
+            </span>
+        }
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3 py-2" onclick="location.reload()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Refresh Data
+        </button>
+    </div>
+</div>
+
+@if (!Model.Summary.IsDatabaseConnected && !string.IsNullOrEmpty(Model.Summary.ErrorMessage))
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3 mb-4" role="alert">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>@Model.Summary.ErrorMessage</span>
+    </div>
+}
+
+<div class="kpi-grid">
+    <div class="kpi-card accent-blue">
+        <div>
+            <div class="kpi-label">Active Devices</div>
+            <div class="kpi-value tabular-nums">@Model.Summary.TotalDevices.ToString("N0")</div>
+            <div class="kpi-sub">Distinct routings in CI_SQ01</div>
+        </div>
+        <span class="kpi-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <line x1="9" y1="1" x2="9" y2="4"></line>
+                <line x1="15" y1="1" x2="15" y2="4"></line>
+                <line x1="9" y1="20" x2="9" y2="23"></line>
+                <line x1="15" y1="20" x2="15" y2="23"></line>
+            </svg>
+        </span>
+    </div>
+
+    <div class="kpi-card accent-teal">
+        <div>
+            <div class="kpi-label">Routing Operations</div>
+            <div class="kpi-value tabular-nums">@Model.Summary.TotalProcesses.ToString("N0")</div>
+            <div class="kpi-sub">Multi-stage steps in CI_SQ01</div>
+        </div>
+        <span class="kpi-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+        </span>
+    </div>
+
+    <div class="kpi-card accent-indigo">
+        <div>
+            <div class="kpi-label">Active Operators</div>
+            <div class="kpi-value tabular-nums">@Model.Summary.TotalEmployees.ToString("N0")</div>
+            <div class="kpi-sub">Workforce roster in CI_Employee</div>
+        </div>
+        <span class="kpi-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        </span>
+    </div>
+
+    <div class="kpi-card accent-amber">
+        <div>
+            <div class="kpi-label">Product Families</div>
+            <div class="kpi-value tabular-nums">@Model.Summary.TotalProductFamilies.ToString("N0")</div>
+            <div class="kpi-sub">Master groups in CI_ProductGroup</div>
+        </div>
+        <span class="kpi-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+        </span>
+    </div>
+</div>
+
+<section class="panel-card">
+    <div class="panel-card-header">
+        <div>
+            <h2>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-primary" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Simulation Parameters
+            </h2>
+            <p>Configure demand mix, shift schedule, overtime ceiling, and live shop-floor telemetry factors.</p>
+        </div>
+        <span class="code-pill">Std Shift: 7.25 hrs · Normal: @(Model.Input.AvailableHoursPerPerson.ToString("N2")) hrs/op/wk</span>
+    </div>
+
+    <div class="panel-card-body">
+        <form method="post" asp-page-handler="Simulate" id="simForm">
+            @{
+                var demandCount = Math.Max(1, Model.Input.Demands?.Count ?? 1);
+            }
+            <div id="demands-container">
+                @for (int i = 0; i < demandCount; i++)
+                {
+                    var demand = Model.Input.Demands != null && Model.Input.Demands.Count > i
+                        ? Model.Input.Demands[i]
+                        : new LssTraining.Web.Models.SimulationDemand();
+                    var isDeviceMode = demand.SelectionType == "Device";
+                    var isYearlyPeriod = string.Equals(demand.DemandPeriod, "Yearly", StringComparison.OrdinalIgnoreCase);
+
+                    <div class="demand-row" data-selected-device="@demand.DeviceCode">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-2">
+                                <label class="form-label">Target Mode</label>
+                                <select name="Input.Demands[@i].SelectionType" class="form-select form-select-sm selection-type-select" onchange="onSelectionTypeChange(this)">
+                                    <option value="Family" selected="@(!isDeviceMode)">Product Family</option>
+                                    <option value="Device" selected="@isDeviceMode">Specific Device</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 family-group-col" style="@(isDeviceMode ? "display:none;" : "")">
+                                <label class="form-label">Product Family</label>
+                                <select name="Input.Demands[@i].DeviceGroupCode" class="form-select form-select-sm family-select" onchange="onFamilyChange(this)">
+                                    <option value="">-- Select Product Family --</option>
+                                    @foreach (var pg in Model.DeviceGroups)
+                                    {
+                                        <option value="@pg.DeviceGroupCode" selected="@(demand.DeviceGroupCode == pg.DeviceGroupCode)">
+                                            @pg.DeviceGroupCode - @pg.DeviceGroupName
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 device-filter-col" style="@(isDeviceMode ? "display:none;" : "")">
+                                <label class="form-label">Device in Family <span class="text-muted fw-normal">(Optional)</span></label>
+                                <select name="Input.Demands[@i].DeviceCode" class="form-select form-select-sm family-device-select">
+                                    <option value="">-- Family Master Sequence --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 direct-device-col" style="@(isDeviceMode ? "" : "display:none;")">
+                                <label class="form-label">Specific Device (Search across @Model.Devices.Count().ToString("N0") devices)</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control direct-device-search" style="max-width: 170px;" placeholder="Filter code/name..." oninput="onDirectDeviceSearch(this)" />
+                                    <select class="form-select direct-device-select" onchange="onDirectDeviceChange(this)">
+                                        <option value="">-- Choose Specific Device --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Demand (Units &amp; Period)</label>
+                                <div class="input-group input-group-sm">
+                                    <input name="Input.Demands[@i].DemandQuantity" type="number" class="form-control demand-qty-input tabular-nums" min="1" value="@(demand.DemandQuantity > 0 ? demand.DemandQuantity : 10000)" required />
+                                    <select name="Input.Demands[@i].DemandPeriod" class="form-select demand-period-select fw-semibold text-primary" style="max-width: 100px;" onchange="onDemandPeriodChange()">
+                                        <option value="Weekly" selected="@(!isYearlyPeriod)">Weekly</option>
+                                        <option value="Yearly" selected="@isYearlyPeriod">Yearly</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-1">
+                                @if (i == 0)
+                                {
+                                    <button type="button" class="btn btn-outline-primary btn-sm w-100 row-action-btn" onclick="addDemandRow()">+ Add</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 row-action-btn" onclick="removeDemandRow(this)">Remove</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div id="yearly-options-panel" class="p-3 mt-2 rounded-3 border border-primary-subtle bg-primary-subtle bg-opacity-25" style="@(Model.Input.HasYearlyDemand ? "" : "display:none;")">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label asp-for="Input.WorkingWeeksPerYear" class="form-label text-primary">Working Weeks / Year</label>
+                        <div class="input-group input-group-sm">
+                            <input asp-for="Input.WorkingWeeksPerYear" type="number" class="form-control bg-white" min="1" max="53" value="@(Model.Input.WorkingWeeksPerYear > 0 ? Model.Input.WorkingWeeksPerYear : 52)" />
+                            <span class="input-group-text bg-white text-muted">wks/yr</span>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <label asp-for="Input.YearlyBreakdownMode" class="form-label text-primary">Weekly Breakdown Strategy</label>
+                        <select asp-for="Input.YearlyBreakdownMode" class="form-select form-select-sm bg-white">
+                            <option value="CapacityFill">Capacity-Driven Allocation (Fill Normal First)</option>
+                            <option value="Levelized">Levelized / Heijunka (Even Weekly Distribution)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 small text-secondary">
+                        Yearly demand is broken down into W1–W@(Model.Input.EffectiveWeeksPerYear) constrained by the binding TOC bottleneck.
+                    </div>
+                </div>
+            </div>
+
+            <div class="telemetry-strip">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <div class="form-check form-switch mb-1">
+                            <input asp-for="Input.EnableLiveTelemetry" class="form-check-input" type="checkbox" onchange="onTelemetryToggle()" />
+                            <label asp-for="Input.EnableLiveTelemetry" class="form-check-label fw-semibold text-dark small">
+                                Enable Live Yield &amp; OEE Model
+                            </label>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.76rem;">Uses CI_Yield FPY + OEE &amp; attendance derating.</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Input.LiveOeeAvailabilityFactor" class="form-label">OEE Availability Factor</label>
+                        <input name="Input.LiveOeeAvailabilityFactor" type="number" step="0.005" min="0.10" max="1.00" class="form-control form-control-sm telemetry-param-input tabular-nums" value="@Model.Input.LiveOeeAvailabilityFactor.ToString(CultureInfo.InvariantCulture)" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Input.LiveAttendanceRatio" class="form-label">Attendance Ratio</label>
+                        <input name="Input.LiveAttendanceRatio" type="number" step="0.005" min="0.10" max="1.00" class="form-control form-control-sm telemetry-param-input tabular-nums" value="@Model.Input.LiveAttendanceRatio.ToString(CultureInfo.InvariantCulture)" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Input.DefaultStageScrapRate" class="form-label">Fallback Stage Scrap Rate</label>
+                        <input name="Input.DefaultStageScrapRate" type="number" step="0.0005" min="0" max="0.50" class="form-control form-control-sm telemetry-param-input tabular-nums" value="@Model.Input.DefaultStageScrapRate.ToString(CultureInfo.InvariantCulture)" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-strip">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-2">
+                        <label asp-for="Input.ShiftSystem" class="form-label">Work Schedule</label>
+                        <select asp-for="Input.ShiftSystem" class="form-select" required>
+                            <option value="5-2">5-2 (5 Days/Wk)</option>
+                            <option value="6-1">6-1 (6 Days/Wk)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="Input.ShiftsPerDay" class="form-label">Shifts / Day</label>
+                        <input asp-for="Input.ShiftsPerDay" type="number" class="form-control tabular-nums" min="1" max="3" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Operator Shift Standard</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control bg-white tabular-nums" value="7.25" readonly />
+                            <span class="input-group-text text-muted">hrs / shift</span>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="Input.OvertimeLimitPercent" class="form-label">Max Overtime (%)</label>
+                        <div class="input-group">
+                            <input name="Input.OvertimeLimitPercent" type="number" class="form-control tabular-nums" step="0.1" min="0" max="100" value="@Model.Input.OvertimeLimitPercent.ToString(CultureInfo.InvariantCulture)" required />
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            Run Capacity Simulation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+@if (Model.Result != null)
+{
+    <section class="panel-card">
+        <div class="panel-card-header">
+            <div>
+                <h2>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-primary" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    Simulation Results
+                </h2>
+                <p>Evaluated @Model.Result.TotalDevicesSimulated device(s) across @Model.Result.TotalStepsSimulated routing sequence steps.</p>
+            </div>
+            <span class="badge @(Model.Result.IsCapacityMet ? "bg-success" : "bg-danger") px-3 py-2">
+                @(Model.Result.IsCapacityMet ? "CAPACITY SUFFICIENT" : "CAPACITY SHORTAGE")
+            </span>
+        </div>
+
+        <div class="panel-card-body">
+            <div class="result-banner @(Model.Result.IsCapacityMet ? "status-ok" : "status-alert")">
+                <div class="fw-semibold">@Model.Result.Recommendation</div>
+            </div>
+
+            <div class="result-kpi-grid">
+                <div class="result-kpi">
+                    <div class="result-kpi-label">TOC Bottlenecks</div>
+                    <div class="result-kpi-val tabular-nums @(Model.Result.Bottlenecks.Count == 0 ? "text-success" : "text-danger")">
+                        @Model.Result.Bottlenecks.Count
+                    </div>
+                    <div class="kpi-sub">Constrained work centers</div>
+                </div>
+
+                <div class="result-kpi">
+                    <div class="result-kpi-label">Weekly Required Hours</div>
+                    <div class="result-kpi-val tabular-nums">@Model.Result.RequiredHours.ToString("N1") h</div>
+                    <div class="kpi-sub">
+                        @(Model.Result.HasYearlyDemand
+                            ? $"Annual ({Model.Result.WorkingWeeksPerYear}w): {(Model.Result.RequiredHours * Model.Result.WorkingWeeksPerYear):N0} h"
+                            : "Static machine load")
+                    </div>
+                </div>
+
+                <div class="result-kpi">
+                    <div class="result-kpi-label">Weekly Owned Capacity</div>
+                    <div class="result-kpi-val tabular-nums">@Model.Result.TotalAvailableHours.ToString("N1") h</div>
+                    <div class="kpi-sub">Normal + @Model.Input.OvertimeLimitPercent% OT</div>
+                </div>
+
+                <div class="result-kpi">
+                    <div class="result-kpi-label">Net Surplus / Shortage</div>
+                    <div class="result-kpi-val tabular-nums @(Model.Result.IsCapacityMet ? "text-success" : "text-danger")">
+                        @(Model.Result.ShortageOrSurplus > 0 ? "+" : "")@Model.Result.ShortageOrSurplus.ToString("N1") h
+                    </div>
+                    <div class="kpi-sub">Headcount: @Model.Result.TotalHeadcountZeroOvertime (0% OT) / @Model.Result.TotalHeadcountWithOvertime (OT)</div>
+                </div>
+            </div>
+
+            @if (Model.Result.HasYearlyDemand && Model.Result.WeeklyBreakdowns.Count > 0)
+            {
+                var avgWeeklyDemand = Math.Round((decimal)Model.Result.TotalYearlyDemandUnits / Model.Result.WorkingWeeksPerYear, 0);
+                var fulfillmentPct = Model.Result.TotalYearlyDemandUnits > 0
+                    ? ((decimal)Model.Result.TotalYearlyDeliverableUnits / Model.Result.TotalYearlyDemandUnits) * 100m
+                    : 100m;
+
+                <script id="weeklyBreakdownData" type="application/json">
+                    @Html.Raw(JsonSerializer.Serialize(new {
+                        normalCap = Model.Result.WeeklyNormalCapacityUnits,
+                        maxCap = Model.Result.WeeklyMaxCapacityUnits,
+                        rows = Model.Result.WeeklyBreakdowns
+                    }))
+                </script>
+
+                <div class="mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">
+                                Yearly to Weekly Capacity Breakdown (W1–W@(Model.Result.WorkingWeeksPerYear))
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">
+                                    @(Model.Result.YearlyBreakdownMode == "Levelized" ? "Levelized / Heijunka" : "Capacity-Driven")
+                                </span>
+                            </h5>
+                            <small class="text-muted">
+                                Binding TOC Constraint: <strong class="text-dark">@Model.Result.BottleneckConstraintName</strong>
+                                · Normal: <strong>@Model.Result.WeeklyNormalCapacityUnits.ToString("N0") pcs/wk</strong>
+                                · Max + OT: <strong>@Model.Result.WeeklyMaxCapacityUnits.ToString("N0") pcs/wk</strong>
+                                · Fulfillment: <strong>@fulfillmentPct.ToString("N1")%</strong> (Avg @avgWeeklyDemand.ToString("N0") pcs/wk)
+                            </small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-primary active" id="btnShowAllWeeks" onclick="filterWeeklyRows('all')">All (@Model.Result.WorkingWeeksPerYear)</button>
+                                <button type="button" class="btn btn-outline-primary" id="btnShowActiveWeeks" onclick="filterWeeklyRows('active')">Active (@Model.Result.ActiveProductionWeeks)</button>
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="exportTableToCsv('weeklyBreakdownTable', 'weekly-capacity-breakdown.csv')">Export CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="chart-box mb-3">
+                        <canvas id="weeklyBreakdownChart" height="85"></canvas>
+                    </div>
+
+                    <div class="data-table-wrap">
+                        <table class="table table-hover align-middle" id="weeklyBreakdownTable">
+                            <thead class="sticky-top">
+                                <tr>
+                                    <th class="text-center">Week</th>
+                                    <th class="text-end">Target</th>
+                                    <th class="text-end">Normal</th>
+                                    <th class="text-end">Overtime</th>
+                                    <th class="text-end">Deliverable</th>
+                                    <th class="text-end">Shortage</th>
+                                    <th class="text-end">Cumulative</th>
+                                    <th class="text-end">Remaining</th>
+                                    <th class="text-end">Bottleneck Load</th>
+                                    <th class="text-end">Headcount</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="tabular-nums">
+                                @foreach (var wk in Model.Result.WeeklyBreakdowns)
+                                {
+                                    var isIdle = wk.TotalScheduledUnits == 0 && wk.ShortageUnits == 0;
+                                    <tr class="weekly-row @(isIdle ? "weekly-row-idle text-muted" : "")">
+                                        <td class="text-center fw-bold">W@(wk.WeekNumber.ToString("D2"))</td>
+                                        <td class="text-end">@wk.PlannedDemandUnits.ToString("N0")</td>
+                                        <td class="text-end">@wk.NormalCapacityUnits.ToString("N0")</td>
+                                        <td class="text-end @(wk.OvertimeCapacityUnits > 0 ? "text-warning-emphasis fw-semibold" : "text-muted")">
+                                            @(wk.OvertimeCapacityUnits > 0 ? "+" + wk.OvertimeCapacityUnits.ToString("N0") : "-")
+                                        </td>
+                                        <td class="text-end fw-bold @(wk.TotalScheduledUnits > 0 ? "text-primary" : "text-muted")">@wk.TotalScheduledUnits.ToString("N0")</td>
+                                        <td class="text-end @(wk.ShortageUnits > 0 ? "text-danger fw-bold" : "text-muted")">
+                                            @(wk.ShortageUnits > 0 ? "-" + wk.ShortageUnits.ToString("N0") : "-")
+                                        </td>
+                                        <td class="text-end">@wk.CumulativeUnits.ToString("N0")</td>
+                                        <td class="text-end">@wk.RemainingYearlyDemand.ToString("N0")</td>
+                                        <td class="text-end small">
+                                            @wk.BottleneckHoursUsed.ToString("N1") / @wk.BottleneckTotalHours.ToString("N1") h
+                                            <span class="text-muted">(@wk.UtilizationPercent.ToString("N0")%)</span>
+                                        </td>
+                                        <td class="text-end">@wk.RequiredHeadcount</td>
+                                        <td class="text-center">
+                                            @if (wk.Status == "Shortage")
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Shortage</span>
+                                            }
+                                            else if (wk.Status == "Overtime")
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Normal + OT</span>
+                                            }
+                                            else if (wk.Status == "Completed")
+                                            {
+                                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Completed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Normal</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light fw-bold tabular-nums">
+                                <tr>
+                                    <td class="text-center">TOTAL</td>
+                                    <td class="text-end">@Model.Result.TotalYearlyDemandUnits.ToString("N0")</td>
+                                    <td class="text-end">@Model.Result.WeeklyBreakdowns.Sum(x => x.NormalCapacityUnits).ToString("N0")</td>
+                                    <td class="text-end text-warning-emphasis">@Model.Result.WeeklyBreakdowns.Sum(x => x.OvertimeCapacityUnits).ToString("N0")</td>
+                                    <td class="text-end text-primary">@Model.Result.TotalYearlyDeliverableUnits.ToString("N0")</td>
+                                    <td class="text-end @(Model.Result.TotalYearlyShortageUnits > 0 ? "text-danger" : "text-success")">
+                                        @(Model.Result.TotalYearlyShortageUnits > 0 ? "-" + Model.Result.TotalYearlyShortageUnits.ToString("N0") : "0")
+                                    </td>
+                                    <td colspan="5" class="text-end text-muted small fw-normal">
+                                        Annual Capacity: Normal @((Model.Result.WeeklyNormalCapacityUnits * Model.Result.WorkingWeeksPerYear).ToString("N0")) pcs · Max + OT @((Model.Result.WeeklyMaxCapacityUnits * Model.Result.WorkingWeeksPerYear).ToString("N0")) pcs
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Result.MachineResults.Count > 0)
+            {
+                <script id="machineCapacityData" type="application/json">
+                    @Html.Raw(JsonSerializer.Serialize(Model.Result.MachineResults.OrderByDescending(x => x.EffectiveRequiredHours)))
+                </script>
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-2">Work Center Utilization (Owned vs. Live Running Capacity)</h5>
+                    <div class="chart-box">
+                        <canvas id="capacityChart" height="95"></canvas>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Result.Bottlenecks.Count > 0)
+            {
+                <div class="mb-4">
+                    <h5 class="fw-bold text-danger mb-2">TOC Bottleneck Work Centers</h5>
+                    <div class="data-table-wrap">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Work Center</th>
+                                    <th>Area</th>
+                                    <th class="text-end">Static Req</th>
+                                    <th class="text-end">Owned Max</th>
+                                    <th class="text-end">Static Util</th>
+                                    <th class="text-end">Yield-Inflated Load</th>
+                                    <th class="text-end">Live Running Cap</th>
+                                    <th class="text-end">Live Util</th>
+                                </tr>
+                            </thead>
+                            <tbody class="tabular-nums">
+                                @foreach (var b in Model.Result.Bottlenecks.OrderByDescending(x => x.LiveUtilizationPercent))
+                                {
+                                    <tr>
+                                        <td><strong>@b.MachCode</strong> <span class="text-muted">— @b.MachName</span></td>
+                                        <td><span class="code-pill">@b.Area</span></td>
+                                        <td class="text-end">@b.RequiredHours.ToString("N1") h</td>
+                                        <td class="text-end">@b.TotalAvailableHours.ToString("N1") h</td>
+                                        <td class="text-end fw-semibold">@b.UtilizationPercent.ToString("N1")%</td>
+                                        <td class="text-end text-danger fw-bold">@b.EffectiveRequiredHours.ToString("N1") h</td>
+                                        <td class="text-end text-success fw-semibold">@b.LiveRunningAvailableHours.ToString("N1") h</td>
+                                        <td class="text-end text-danger fw-bold">@b.LiveUtilizationPercent.ToString("N1")%</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Result.ManpowerResults.Count > 0)
+            {
+                <div class="mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-0">Required Manpower by Process</h5>
+                            <small class="text-muted">Calculated at 7.25 hrs/shift (@Model.Input.AvailableHoursPerPerson.ToString("N2") normal hrs/week per operator).</small>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="exportTableToCsv('manpowerResultTable', 'manpower-requirements.csv')">Export CSV</button>
+                    </div>
+                    <div class="data-table-wrap">
+                        <table class="table table-hover align-middle" id="manpowerResultTable">
+                            <thead class="sticky-top">
+                                <tr>
+                                    <th>Process</th>
+                                    <th class="text-end">Labor Hours Required</th>
+                                    <th class="text-end">Headcount (0% OT)</th>
+                                    <th class="text-end">Headcount (Max @Model.Input.OvertimeLimitPercent% OT)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="tabular-nums">
+                                @foreach (var mp in Model.Result.ManpowerResults.OrderByDescending(x => x.TotalLaborHoursRequired))
+                                {
+                                    <tr>
+                                        <td class="fw-medium">@mp.ProcName</td>
+                                        <td class="text-end">@mp.TotalLaborHoursRequired.ToString("N2") h</td>
+                                        <td class="text-end fw-bold">@mp.HeadcountZeroOvertime</td>
+                                        <td class="text-end fw-bold text-success">@mp.HeadcountWithOvertime</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light fw-bold tabular-nums">
+                                <tr>
+                                    <td class="text-end">TOTAL REQUIRED</td>
+                                    <td class="text-end">@Model.Result.TotalLaborHoursRequired.ToString("N2") h</td>
+                                    <td class="text-end text-primary">@Model.Result.TotalHeadcountZeroOvertime</td>
+                                    <td class="text-end text-success">@Model.Result.TotalHeadcountWithOvertime</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Result.RoutingSteps.Count > 0)
+            {
+                <div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-0">
+                                Verified Routing Sequence
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">@Model.Result.RoutingSteps.Count Steps</span>
+                            </h5>
+                            <small class="text-muted">Live routing sequence extracted from dbo.CI_SQ01 with backward yield propagation.</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <input type="text" class="form-control form-control-sm" style="width: 220px;" placeholder="Filter routing steps..." oninput="filterRoutingTable(this.value)" />
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="exportTableToCsv('routingSequenceTable', 'routing-sequence.csv')">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="data-table-wrap">
+                        <table class="table table-hover align-middle" id="routingSequenceTable">
+                            <thead class="sticky-top">
+                                <tr>
+                                    <th class="text-center">Seq</th>
+                                    <th>Device</th>
+                                    <th>Code</th>
+                                    <th>Operation</th>
+                                    <th>Area</th>
+                                    <th>Work Center</th>
+                                    <th class="text-end">UPH</th>
+                                    <th class="text-end">Cum. Yield</th>
+                                    <th class="text-end">Demand / Wk</th>
+                                    <th class="text-end">Mach Hrs</th>
+                                    <th class="text-end">Labor Hrs</th>
+                                    <th class="text-center">Type</th>
+                                </tr>
+                            </thead>
+                            <tbody class="tabular-nums">
+                                @foreach (var step in Model.Result.RoutingSteps.OrderBy(x => x.DeviceCode).ThenBy(x => x.Seq))
+                                {
+                                    <tr>
+                                        <td class="text-center fw-bold text-muted">@step.Seq</td>
+                                        <td>
+                                            <strong class="text-primary">@step.DeviceCode</strong>
+                                            <div class="text-muted small">@step.DeviceName</div>
+                                        </td>
+                                        <td><span class="code-pill">@step.ProcCode</span></td>
+                                        <td class="fw-medium">@step.ProcName</td>
+                                        <td><span class="code-pill">@step.Area</span></td>
+                                        <td>
+                                            @if (step.IsMachineStep)
+                                            {
+                                                <strong>@step.MachCode</strong>
+                                                <small class="text-muted d-block">@step.MachName</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted fst-italic">Manual Station</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">@(step.UPH > 0 ? step.UPH.ToString("N0") : "-")</td>
+                                        <td class="text-end">@((step.CumulativeDownstreamYield * 100m).ToString("N2"))%</td>
+                                        <td class="text-end">
+                                            <span>@step.DemandUnits.ToString("N0")</span>
+                                            @if (step.DemandPeriod == "Yearly")
+                                            {
+                                                <small class="text-muted d-block">@step.InputDemandUnits.ToString("N0") /yr</small>
+                                            }
+                                        </td>
+                                        <td class="text-end fw-semibold">@(step.MachineHoursRequired > 0 ? step.MachineHoursRequired.ToString("N2") + " h" : "-")</td>
+                                        <td class="text-end text-primary">@step.LaborHoursRequired.ToString("N2") h</td>
+                                        <td class="text-center">
+                                            @if (step.IsMachineStep)
+                                            {
+                                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Machine</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Manual</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <section class="panel-card h-100 mb-0">
+            <div class="panel-card-header">
+                <div>
+                    <h3>Available Manpower by Section</h3>
+                    <p>Active operator headcount grouped from dbo.CI_Employee</p>
+                </div>
+                <span class="code-pill">@Model.ManpowerList.Count() sections</span>
+            </div>
+            <div class="panel-card-body p-0">
+                <div class="data-table-wrap border-0 rounded-0" style="max-height: 360px;">
+                    <table class="table table-hover align-middle">
+                        <thead class="sticky-top">
+                            <tr>
+                                <th>Section / Cost Center</th>
+                                <th class="text-end">Operators</th>
+                            </tr>
+                        </thead>
+                        <tbody class="tabular-nums">
+                            @if (Model.ManpowerList.Any())
+                            {
+                                foreach (var item in Model.ManpowerList)
+                                {
+                                    <tr>
+                                        <td class="fw-medium">@item.SectionCode</td>
+                                        <td class="text-end">
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1">@item.EmployeeCount.ToString("N0")</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-4">No employee records available in CI_LSS.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="panel-card h-100 mb-0">
+            <div class="panel-card-header">
+                <div>
+                    <h3>Process Distribution by Area</h3>
+                    <p>Standardized operations grouped from dbo.CI_Process</p>
+                </div>
+                <span class="code-pill">@Model.ProcessAreaList.Count() areas</span>
+            </div>
+            <div class="panel-card-body p-0">
+                <div class="data-table-wrap border-0 rounded-0" style="max-height: 360px;">
+                    <table class="table table-hover align-middle">
+                        <thead class="sticky-top">
+                            <tr>
+                                <th>Production Area</th>
+                                <th class="text-end">Assigned Processes</th>
+                            </tr>
+                        </thead>
+                        <tbody class="tabular-nums">
+                            @if (Model.ProcessAreaList.Any())
+                            {
+                                foreach (var item in Model.ProcessAreaList)
+                                {
+                                    <tr>
+                                        <td class="fw-medium">@item.Area</td>
+                                        <td class="text-end">
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1">@item.ProcessCount.ToString("N0")</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-4">No process records available in CI_LSS.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.Result != null && (Model.Result.MachineResults.Count > 0 || Model.Result.WeeklyBreakdowns.Count > 0))
+    {
+        <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    }
+}

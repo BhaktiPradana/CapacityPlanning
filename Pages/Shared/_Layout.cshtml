@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Capacity Planning Simulator</title>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="app-header">
+        <nav class="app-nav">
+            <div class="app-nav-inner">
+                <a class="app-brand" asp-page="/CapacitySimulator/Index">
+                    <span class="app-brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                        </svg>
+                    </span>
+                    <span class="app-brand-text">
+                        <strong>CL-LYCPS</strong>
+                        <span>Capacity Planning &amp; TOC Simulator</span>
+                    </span>
+                </a>
+
+                <div class="app-nav-meta">
+                    <span class="env-pill">
+                        <span class="env-dot"></span>
+                        SQL Server · CI_LSS
+                    </span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="app-shell">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <div class="app-footer-inner">
+            <span>Closed-Loop Live Yield-Integrated Capacity Planning System</span>
+            <span>Database: <code>CI_LSS</code> · Standard Shift: 7.25 hrs</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

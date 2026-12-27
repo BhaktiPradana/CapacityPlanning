@@ -1,0 +1,35 @@
+## .NET / Visual Studio
+bin/
+obj/
+out/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+*.pdb
+*.dll
+*.exe
+
+## Local Secrets & Environment Overrides
+appsettings.Local.json
+appsettings.*.local.json
+.env
+.env.*
+
+## Raw Data & Spreadsheets (Keep out of source control)
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+timesoft.txt
+
+## OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
