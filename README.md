@@ -1,4 +1,4 @@
-# Capacity Planning & TOC Simulator (`CL-LYCPS`)
+# Capacity Planning
 
 An **ASP.NET Core 8.0 Razor Pages** and **SQL Server (`CI_LSS`)** manufacturing analytics platform for closed-loop capacity planning, Theory of Constraints (TOC) bottleneck identification, multi-stage yield propagation, and workforce headcount modeling.
 
